@@ -1,0 +1,107 @@
+{% extends "gallery/base.html" %}
+
+{% block title %}{{ photo.title }} — FRAME{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" style="margin-bottom: 24px;">
+    {% if photo.album %}
+    <a href="{% url 'gallery:albums' %}" class="breadcrumb-link">Albums</a>
+    <span class="breadcrumb-sep">/</span>
+    <a href="{% url 'gallery:album_detail' photo.album.slug %}" class="breadcrumb-link">{{ photo.album.name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    {% else %}
+    <a href="{% url 'gallery:photos' %}" class="breadcrumb-link">Photos</a>
+    <span class="breadcrumb-sep">/</span>
+    {% endif %}
+    <span>{{ photo.title }}</span>
+  </div>
+
+  <div class="photo-detail">
+
+    <!-- Image -->
+    <div>
+      <div class="photo-display">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" id="detail-img" />
+      </div>
+
+      <!-- Prev / Next -->
+      <div class="photo-nav">
+        {% if prev_photo %}
+        <a href="{% url 'gallery:photo_detail' prev_photo.slug %}" class="photo-nav-link">
+          <span class="photo-nav-arrow">&larr;</span>
+          <img src="{{ prev_photo.image.url }}" alt="{{ prev_photo.title }}" class="photo-nav-thumb" />
+          <span>{{ prev_photo.title }}</span>
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+
+        {% if next_photo %}
+        <a href="{% url 'gallery:photo_detail' next_photo.slug %}" class="photo-nav-link photo-nav-link--right">
+          <span>{{ next_photo.title }}</span>
+          <img src="{{ next_photo.image.url }}" alt="{{ next_photo.title }}" class="photo-nav-thumb" />
+          <span class="photo-nav-arrow">&rarr;</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info panel -->
+    <aside class="photo-info">
+      <h1 class="photo-title">{{ photo.title }}</h1>
+      {% if photo.description %}
+      <p class="photo-description">{{ photo.description }}</p>
+      {% endif %}
+
+      <div class="photo-meta">
+        {% if photo.album %}
+        <div class="meta-row">
+          <span class="meta-label">Album</span>
+          <a href="{% url 'gallery:album_detail' photo.album.slug %}" class="meta-value meta-link">{{ photo.album.name }}</a>
+        </div>
+        {% endif %}
+        {% if photo.width and photo.height %}
+        <div class="meta-row">
+          <span class="meta-label">Dimensions</span>
+          <span class="meta-value">{{ photo.width }} &times; {{ photo.height }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Orientation</span>
+          <span class="meta-value" style="text-transform: capitalize;">{{ photo.orientation }}</span>
+        </div>
+        {% endif %}
+        <div class="meta-row">
+          <span class="meta-label">Added</span>
+          <span class="meta-value">{{ photo.created_at|date:"N j, Y" }}</span>
+        </div>
+      </div>
+
+      {% if photo.tags.all %}
+      <div class="tags">
+        {% for tag in photo.tags.all %}
+        <a href="{% url 'gallery:photos' %}?tag={{ tag.slug }}" class="tag">#{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top: 32px;">
+        <button class="btn btn-dark" onclick="openLightbox('{{ photo.image.url }}')">
+          View Full Size
+        </button>
+      </div>
+
+      {% if photo.album %}
+      <div style="margin-top: 16px;">
+        <a href="{% url 'gallery:album_detail' photo.album.slug %}" class="btn btn-outline">
+          Back to {{ photo.album.name }}
+        </a>
+      </div>
+      {% endif %}
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

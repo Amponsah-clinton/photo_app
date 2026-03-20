@@ -1,0 +1,76 @@
+{% extends "gallery/base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} — FRAME{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">Search</h1>
+  </div>
+
+  <form class="search-form" action="{% url 'gallery:search' %}" method="get">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search photos, albums, tags…" autofocus />
+    <button type="submit">Search</button>
+  </form>
+
+  {% if query %}
+  <p class="search-results-info">
+    {% with total=photos|length|add:albums|length %}
+      {% if total %}{{ total }} result{{ total|pluralize }} for "{{ query }}"{% else %}No results for "{{ query }}"{% endif %}
+    {% endwith %}
+  </p>
+
+  {% if albums %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Albums</h2>
+    </div>
+    <div class="album-grid">
+      {% for album in albums %}
+      <a href="{% url 'gallery:album_detail' album.slug %}" class="album-card">
+        <div class="album-cover">
+          {% if album.cover %}
+          <img src="{{ album.cover.image.url }}" alt="{{ album.name }}" loading="lazy" />
+          {% else %}
+          <div class="album-cover-placeholder"></div>
+          {% endif %}
+        </div>
+        <div class="album-info">
+          <div class="album-name">{{ album.name }}</div>
+          <div class="album-meta">{{ album.photo_count }} photo{{ album.photo_count|pluralize }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if photos %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Photos</h2>
+    </div>
+    <div class="photo-grid">
+      {% for photo in photos %}
+      <a href="{% url 'gallery:photo_detail' photo.slug %}" class="photo-item" data-full="{{ photo.image.url }}">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+        <div class="photo-item-overlay">
+          <div class="photo-item-title">{{ photo.title }}</div>
+          {% if photo.album %}<div class="photo-item-album">{{ photo.album.name }}</div>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not photos and not albums %}
+  <div class="empty-state">
+    <h3>No results found</h3>
+    <p>Try different keywords or browse all <a href="{% url 'gallery:photos' %}">photos</a>.</p>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

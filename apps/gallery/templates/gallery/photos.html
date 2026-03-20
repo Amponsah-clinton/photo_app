@@ -1,0 +1,41 @@
+{% extends "gallery/base.html" %}
+
+{% block title %}Photos — FRAME{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">{% if current_tag %}#{{ current_tag.name }}{% else %}All Photos{% endif %}</h1>
+    <p class="page-subtitle">{{ photos|length }} photo{{ photos|length|pluralize }}</p>
+  </div>
+
+  <!-- Tag filter -->
+  {% if tags %}
+  <div class="tag-bar">
+    <a href="{% url 'gallery:photos' %}" class="tag{% if not current_tag %} active{% endif %}">All</a>
+    {% for tag in tags %}
+    <a href="{% url 'gallery:photos' %}?tag={{ tag.slug }}" class="tag{% if current_tag.slug == tag.slug %} active{% endif %}">#{{ tag.name }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if photos %}
+  <div class="photo-grid">
+    {% for photo in photos %}
+    <a href="{% url 'gallery:photo_detail' photo.slug %}" class="photo-item" data-full="{{ photo.image.url }}">
+      <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+      <div class="photo-item-overlay">
+        <div class="photo-item-title">{{ photo.title }}</div>
+        {% if photo.album %}<div class="photo-item-album">{{ photo.album.name }}</div>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No photos found</h3>
+    <p>Try selecting a different tag or <a href="{% url 'gallery:photos' %}">view all photos</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

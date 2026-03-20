@@ -1,0 +1,38 @@
+{% extends "gallery/base.html" %}
+
+{% block title %}Albums — FRAME{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">Albums</h1>
+    <p class="page-subtitle">{{ albums|length }} collection{{ albums|length|pluralize }}</p>
+  </div>
+
+  {% if albums %}
+  <div class="album-grid album-grid--large">
+    {% for album in albums %}
+    <a href="{% url 'gallery:album_detail' album.slug %}" class="album-card">
+      <div class="album-cover">
+        {% if album.cover %}
+        <img src="{{ album.cover.image.url }}" alt="{{ album.name }}" loading="lazy" />
+        {% else %}
+        <div class="album-cover-placeholder"></div>
+        {% endif %}
+      </div>
+      <div class="album-info">
+        <div class="album-name">{{ album.name }}</div>
+        <div class="album-desc">{{ album.description|truncatechars:80 }}</div>
+        <div class="album-meta">{{ album.photo_count }} photo{{ album.photo_count|pluralize }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No albums yet</h3>
+    <p>Albums will appear here once photos are added.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

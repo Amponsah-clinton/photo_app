@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FRAME — Photo Gallery{% endblock %}</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="{% url 'gallery:index' %}" class="site-logo">FRAME</a>
+      <nav class="site-nav">
+        <a href="{% url 'gallery:index' %}" class="nav-link{% if request.resolver_match.url_name == 'index' %} active{% endif %}">Home</a>
+        <a href="{% url 'gallery:photos' %}" class="nav-link{% if request.resolver_match.url_name == 'photos' %} active{% endif %}">Photos</a>
+        <a href="{% url 'gallery:albums' %}" class="nav-link{% if request.resolver_match.url_name == 'albums' %} active{% endif %}">Albums</a>
+        <form class="nav-search" action="{% url 'gallery:search' %}" method="get">
+          <input type="text" name="q" placeholder="Search…" value="{{ request.GET.q }}" />
+          <button type="submit">Go</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-logo">FRAME</span>
+      <span class="footer-text">A curated collection of abstract art &amp; photography.</span>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img src="" alt="" id="lightbox-img" />
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

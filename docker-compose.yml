@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    container_name: frame_gallery
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist the SQLite database and uploaded/generated media
+      - gallery_db:/app/db
+      - gallery_media:/app/media
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=frame-gallery-secret-change-in-production
+      - DJANGO_ALLOWED_HOSTS=localhost 127.0.0.1 0.0.0.0
+    restart: unless-stopped
+
+volumes:
+  gallery_db:
+  gallery_media:

@@ -1,0 +1,121 @@
+{% extends "gallery/base.html" %}
+{% load static %}
+
+{% block title %}FRAME — Photo Gallery{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>Art lives<br>in detail.</h1>
+      <p>A curated collection of abstract compositions, geometric forms, and color studies — all hand-crafted.</p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <strong>{{ total_photos }}</strong>
+          <span>Photos</span>
+        </div>
+        <div class="stat-item">
+          <strong>{{ total_albums }}</strong>
+          <span>Albums</span>
+        </div>
+      </div>
+      <div style="margin-top:32px; display:flex; gap:16px;">
+        <a href="{% url 'gallery:photos' %}" class="btn btn-light">Browse All Photos</a>
+        <a href="{% url 'gallery:albums' %}" class="btn btn-outline-light">View Albums</a>
+      </div>
+    </div>
+    {% if featured %}
+    <div class="hero-photos">
+      {% for photo in featured|slice:":6" %}
+      <a href="{% url 'gallery:photo_detail' photo.slug %}" class="hero-photo">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- Featured -->
+  {% if featured %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Featured</h2>
+      <a href="{% url 'gallery:photos' %}" class="section-link">All photos &rarr;</a>
+    </div>
+    <div class="photo-grid">
+      {% for photo in featured %}
+      <a href="{% url 'gallery:photo_detail' photo.slug %}" class="photo-item" data-full="{{ photo.image.url }}">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+        <div class="photo-item-overlay">
+          <div class="photo-item-title">{{ photo.title }}</div>
+          {% if photo.album %}<div class="photo-item-album">{{ photo.album.name }}</div>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Albums -->
+  {% if albums %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Albums</h2>
+      <a href="{% url 'gallery:albums' %}" class="section-link">All albums &rarr;</a>
+    </div>
+    <div class="album-grid">
+      {% for album in albums %}
+      <a href="{% url 'gallery:album_detail' album.slug %}" class="album-card">
+        <div class="album-cover">
+          {% if album.cover %}
+          <img src="{{ album.cover.image.url }}" alt="{{ album.name }}" loading="lazy" />
+          {% else %}
+          <div class="album-cover-placeholder"></div>
+          {% endif %}
+        </div>
+        <div class="album-info">
+          <div class="album-name">{{ album.name }}</div>
+          <div class="album-meta">{{ album.photo_count }} photo{{ album.photo_count|pluralize }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Recent -->
+  {% if recent %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Recent</h2>
+      <a href="{% url 'gallery:photos' %}" class="section-link">View all &rarr;</a>
+    </div>
+    <div class="photo-grid">
+      {% for photo in recent %}
+      <a href="{% url 'gallery:photo_detail' photo.slug %}" class="photo-item" data-full="{{ photo.image.url }}">
+        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+        <div class="photo-item-overlay">
+          <div class="photo-item-title">{{ photo.title }}</div>
+          {% if photo.album %}<div class="photo-item-album">{{ photo.album.name }}</div>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Empty state -->
+  {% if not total_photos %}
+  <div class="empty-state">
+    <h3>No photos yet</h3>
+    <p>Run <code>python manage.py generate_photos</code> to populate the gallery.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

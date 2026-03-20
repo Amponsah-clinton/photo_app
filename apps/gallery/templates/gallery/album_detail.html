@@ -1,0 +1,37 @@
+{% extends "gallery/base.html" %}
+
+{% block title %}{{ album.name }} — FRAME{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a href="{% url 'gallery:albums' %}" class="breadcrumb-link">Albums</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>{{ album.name }}</span>
+    </div>
+    <h1 class="page-title">{{ album.name }}</h1>
+    {% if album.description %}
+    <p class="page-subtitle">{{ album.description }}</p>
+    {% endif %}
+    <p class="page-meta">{{ album.photo_count }} photo{{ album.photo_count|pluralize }}</p>
+  </div>
+
+  {% if photos %}
+  <div class="photo-grid">
+    {% for photo in photos %}
+    <a href="{% url 'gallery:photo_detail' photo.slug %}" class="photo-item" data-full="{{ photo.image.url }}">
+      <img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy" />
+      <div class="photo-item-overlay">
+        <div class="photo-item-title">{{ photo.title }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No photos in this album</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
