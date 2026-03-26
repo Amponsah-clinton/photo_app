@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose:*)",
+      "Bash(where docker:*)",
+      "Read(//c/Program Files/Docker/Docker/resources/bin/**)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/Docker/Docker/resources/bin\")",
+      "Bash(docker info:*)",
+      "Bash(python manage.py shell -c \"from apps.gallery.models import Photo, Album; print\\(''Photos:'', Photo.objects.count\\(\\)\\); print\\(''Albums:'', Album.objects.count\\(\\)\\)\")",
+      "Bash(python manage.py check)"
+    ]
+  }
+}
